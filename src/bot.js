@@ -368,7 +368,7 @@ export class LeaderboardBot {
     if (message && !force && signature === this.lastSignature) return;
 
     const users = await Promise.all(top.map(async (e) => ({ ...e, avatar: await this.#avatar(e) })));
-    const image = await this.render(users, 'jpeg');
+    const image = await this.render(users, 'jpeg', { month, design: this.config.design ?? 'modern' });
     const payload = {
       content: boardCaption(now),
       embeds: [],

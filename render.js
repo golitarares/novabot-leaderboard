@@ -50,7 +50,7 @@ async function loadTemplate(name) {
 const number = new Intl.NumberFormat('en-US');
 
 /** Micsoreaza textul pana incape, apoi il taie cu "…". */
-function fitText(ctx, text, x, y, maxWidth, weight, size, minSize) {
+export function fitText(ctx, text, x, y, maxWidth, weight, size, minSize) {
   let s = size;
   ctx.font = font(weight, s);
   while (ctx.measureText(text).width > maxWidth && s > minSize) ctx.font = font(weight, --s);
@@ -98,7 +98,7 @@ async function drawCard(ctx, user, index, x, y) {
 }
 
 /** Iconitele din sabloane, desenate la 44px, centrate in (x, y). */
-const ICONS = {
+export const ICONS = {
   messages(ctx) {
     ctx.beginPath();
     ctx.ellipse(0, -2, 21, 18, 0, 0, Math.PI * 2);
@@ -229,7 +229,7 @@ export async function renderCards(users) {
 }
 
 /** The full picture posted in Discord: banner + cards, as one image. */
-export async function renderBoard(users, format = 'png') {
+export async function renderClassic(users, format = 'png') {
   const cards = await loadImage(await renderCards(users));
   const banner = await loadTemplate('banner');
   const bannerH = Math.round((cards.width * banner.height) / banner.width);
@@ -260,4 +260,11 @@ export function letterAvatar(name, seed = name) {
   x.textBaseline = 'middle';
   x.fillText([...new Intl.Segmenter().segment(String(name).trim() || '?')][0].segment.toUpperCase(), 128, 134);
   return c;
+}
+
+/** design: "modern" (default) or "classic" (the trophy banner and template cards). */
+export async function renderBoard(users, format = 'png', { design = 'modern', month } = {}) {
+  if (design === 'classic') return renderClassic(users, format);
+  const { renderModern } = await import('./render-modern.js');
+  return renderModern(users, format, { month });
 }

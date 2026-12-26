@@ -77,6 +77,7 @@ cd ~/novabot-leaderboard && git pull && npm install
 | `announceChannelId` | unde se anunță câștigătorii; gol = canalul de sistem al serverului | gol |
 | `announceTop3Entry` | anunță când cineva intră în top 3 în timpul lunii | `false` |
 | `ignoredChannelIds` | canale (și thread-urile lor) în care mesajele nu se numără, de exemplu `["123..."]` | `[]` |
+| `design` | aspectul pozei: `"modern"` (podium 2-1-3) sau `"classic"` (bannerul cu trofee) | `"modern"` |
 
 ID-urile se copiază din Discord cu *Setări → Avansate → Mod dezvoltator*, apoi click dreapta (sau apăsare lungă) pe server sau canal → **Copiază ID**. După o schimbare, repornește botul.
 

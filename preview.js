@@ -13,6 +13,8 @@ const users = [
 ];
 const png = await renderBoard(
   process.argv.includes('--gol') ? [{ ...users[0], name: 'Un nume foarte foarte lung de tot 🏆🏆' }, users[1], users[2], { ...users[3], name: 'Un nume foarte foarte lung de tot', points: 12345, streak: 365, messages: 123456, voiceHours: 1234 }] : users,
+  'png',
+  { month: '2026-12', design: process.argv.includes('--classic') ? 'classic' : 'modern' },
 );
 const out = process.argv.includes('--gol') ? 'preview-gol.png' : 'preview.png';
 await writeFile(new URL(out, import.meta.url), png);

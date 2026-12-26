@@ -556,3 +556,12 @@ test('private button replies are deleted a minute after the last click', async (
   await new Promise((r) => setTimeout(r, 30));
   assert.deepEqual(deleted, ['nav']);
 });
+
+test('both picture designs render (modern is the default)', async () => {
+  const { renderBoard } = await import('../render.js');
+  const users = [{ name: 'Ana', points: 1, streak: 1, messages: 1, voiceHours: 0, liveHours: 0, media: 0, avatar: null }];
+  for (const design of ['modern', 'classic']) {
+    const jpg = await renderBoard(users, 'jpeg', { design, month: '2026-12' });
+    assert.equal(jpg.subarray(0, 3).toString('hex'), 'ffd8ff', design);
+  }
+});

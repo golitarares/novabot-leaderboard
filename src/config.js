@@ -9,6 +9,7 @@ export const DEFAULTS = {
   announceChannelId: '',
   announceTop3Entry: false,
   ignoredChannelIds: [],
+  design: 'modern',
 };
 
 export const PERMISSIONS = new PermissionsBitField([
