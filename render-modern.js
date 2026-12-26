@@ -1,19 +1,19 @@
 // The "modern" leaderboard: everything drawn in code (sharp at any size).
-// Banner with a faint grid, a 2-1-3 podium of cards and rows for places 4 and 5.
-import { createCanvas, Path2D } from '@napi-rs/canvas';
+// Banner with faint circuit traces, a 2-1-3 podium of cards and rows for places 4 and 5.
+import { createCanvas } from '@napi-rs/canvas';
 import { font, fitText, ICONS } from './render.js';
 
 const W = 2400;
 const PAD = 40;
-const BANNER_H = 520;
+const BANNER_H = 400;
 const CARD_W = 740;
 const CARD_GAP = (W - PAD * 2 - CARD_W * 3) / 2;
-const CARD_H = 1260;
-const LIFT = 0; // all cards the same height, as in the template
-const CARDS_Y = PAD + BANNER_H + 40;
+const CARD_H = 1140;
+const LIFT = 70; // the 1st place card stands higher
+const CARDS_Y = PAD + BANNER_H + 50;
 const ROW_H = 150;
 const ROW_GAP = 22;
-const ROWS_Y = CARDS_Y + LIFT + CARD_H + 50;
+const ROWS_Y = CARDS_Y + LIFT + CARD_H + 45;
 const H = ROWS_Y + 2 * ROW_H + ROW_GAP + PAD;
 
 const BG = '#1b1c20';
@@ -21,41 +21,38 @@ const number = new Intl.NumberFormat('en-US');
 const pts = (n) => `${number.format(n)} ${n === 1 ? 'pt' : 'pts'}`;
 
 const PLACES = [
-  { label: '1st Place', medal: '🥇', title: 'Top Chatter', accent: '#e9c15a', top: '#4a4026', bottom: '#2a2820' },
-  { label: '2nd Place', medal: '🥈', title: 'Active Member', accent: '#b9c3d1', top: '#3b4049', bottom: '#2a2d33' },
-  { label: '3rd Place', medal: '🥉', title: 'Rising Star', accent: '#e0976a', top: '#4a3429', bottom: '#2c2522' },
+  { label: '1ST PLACE', medal: '🥇', title: 'Top Chatter', accent: '#e9c15a', top: '#4a4026', bottom: '#2a2820' },
+  { label: '2ND PLACE', medal: '🥈', title: 'Active Member', accent: '#b9c3d1', top: '#3b4049', bottom: '#2a2d33' },
+  { label: '3RD PLACE', medal: '🥉', title: 'Rising Star', accent: '#e0976a', top: '#4a3429', bottom: '#2c2522' },
 ];
 
-// Discord logo, 71x55 viewBox.
-const LOGO = new Path2D('M60.1 4.9A58.5 58.5 0 0 0 45.6.4a.2.2 0 0 0-.2.1 40.8 40.8 0 0 0-1.8 3.7 54 54 0 0 0-16.2 0A37.4 37.4 0 0 0 25.6.5a.2.2 0 0 0-.2-.1A58.4 58.4 0 0 0 10.9 4.9a.2.2 0 0 0-.1.1C1.6 18.7-.9 32.1.3 45.4a.2.2 0 0 0 .1.2 58.8 58.8 0 0 0 17.7 8.9.2.2 0 0 0 .2-.1 42 42 0 0 0 3.6-5.9.2.2 0 0 0-.1-.3 38.8 38.8 0 0 1-5.5-2.6.2.2 0 0 1 0-.4l1.1-.9a.2.2 0 0 1 .2 0 41.9 41.9 0 0 0 35.6 0 .2.2 0 0 1 .2 0l1.1.9a.2.2 0 0 1 0 .4 36.4 36.4 0 0 1-5.5 2.6.2.2 0 0 0-.1.3 47.2 47.2 0 0 0 3.6 5.9.2.2 0 0 0 .2.1 58.6 58.6 0 0 0 17.7-8.9.2.2 0 0 0 .1-.2c1.5-15.3-2.5-28.6-10.5-40.4a.2.2 0 0 0-.1-.1ZM23.7 37.3c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Z');
-
-function laurel(ctx, cx, cy, side) {
-  // A branch of leaves along an arc, mirrored for the right side.
+function circuit(ctx, x, y, w, h) {
+  // Faint circuit-board traces on both sides of the title.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(side, 1);
-  const g = ctx.createLinearGradient(0, -90, 0, 90);
-  g.addColorStop(0, '#f3d98b');
-  g.addColorStop(1, '#a8812f');
-  ctx.fillStyle = g;
-  ctx.strokeStyle = g;
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 3;
   ctx.lineCap = 'round';
-  const R = 92;
-  ctx.beginPath();
-  ctx.arc(R, 0, R, Math.PI * 0.62, Math.PI * 1.32);
-  ctx.stroke();
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI * (0.66 + i * 0.1);
-    const x = R + Math.cos(a) * R, y = Math.sin(a) * R;
-    for (const off of [-0.55, 0.55]) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(a + Math.PI / 2 + off + (off > 0 ? 0 : Math.PI));
+  for (const side of [0, 1]) {
+    for (let i = 0; i < 9; i++) {
+      const sy = y + 30 + rnd() * (h - 60);
+      const len = 250 + rnd() * 420;
+      const sx = side ? x + w - 20 : x + 20;
+      const dir = side ? -1 : 1;
+      const bend = sx + dir * len * (0.35 + rnd() * 0.3);
+      const dy = (rnd() > 0.5 ? 1 : -1) * (30 + rnd() * 60);
+      const ex = sx + dir * len;
+      ctx.strokeStyle = `rgba(150,175,215,${0.1 + rnd() * 0.12})`;
       ctx.beginPath();
-      ctx.ellipse(0, -17, 11, 22, 0, 0, Math.PI * 2);
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(bend, sy);
+      ctx.lineTo(bend + dir * Math.abs(dy), sy + dy);
+      ctx.lineTo(ex, sy + dy);
+      ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.arc(ex, sy + dy, 7, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
   }
   ctx.restore();
@@ -65,56 +62,24 @@ function drawBanner(ctx, month) {
   const x = PAD, y = PAD, w = W - PAD * 2, h = BANNER_H;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 36);
-  const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, '#24324a');
-  g.addColorStop(0.55, '#1b2230');
-  g.addColorStop(1, '#202a3a');
+  ctx.roundRect(x, y, w, h, 30);
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, '#2a2d34');
+  g.addColorStop(1, '#202227');
   ctx.fillStyle = g;
   ctx.fill();
   ctx.clip();
-  // Faint grid, brighter towards the corners.
-  const glow = ctx.createRadialGradient(x + w / 2, y + h / 2, 100, x + w / 2, y + h / 2, w * 0.6);
-  glow.addColorStop(0, 'rgba(160,185,230,0.03)');
-  glow.addColorStop(1, 'rgba(160,185,230,0.16)');
-  ctx.strokeStyle = glow;
-  ctx.lineWidth = 2;
-  for (let gx = x + 60; gx < x + w; gx += 90) {
-    ctx.beginPath();
-    ctx.moveTo(gx, y);
-    ctx.lineTo(gx, y + h);
-    ctx.stroke();
-  }
-  for (let gy = y + 40; gy < y + h; gy += 90) {
-    ctx.beginPath();
-    ctx.moveTo(x, gy);
-    ctx.lineTo(x + w, gy);
-    ctx.stroke();
-  }
+  circuit(ctx, x, y, w, h);
   ctx.restore();
-  ctx.strokeStyle = '#3a475c';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 36);
-  ctx.stroke();
 
   const cx = W / 2;
-  ctx.save();
-  ctx.translate(cx - 71 * 1.35, y + 70);
-  ctx.scale(2.7, 2.7);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill(LOGO);
-  ctx.restore();
-  laurel(ctx, cx - 180, y + 145, 1);
-  laurel(ctx, cx + 180, y + 145, -1);
-
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ffffff';
-  fitText(ctx, 'SERVER ACTIVITY LEADERBOARD', cx, y + 380, w - 160, 800, 124, 80);
-  ctx.fillStyle = '#9aa4b5';
-  const label = month ? new Date(`${month}-15T12:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-  fitText(ctx, label ? `Top 3 Most Active Members  •  ${label}` : 'Top 3 Most Active Members', cx, y + 460, w - 160, 600, 58, 40);
+  fitText(ctx, 'SERVER ACTIVITY LEADERBOARD', cx, y + 215, w - 700, 800, 108, 70);
+  ctx.fillStyle = '#b5bac4';
+  const label = month ? new Date(`${month}-15T12:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'this Month';
+  fitText(ctx, `Top 3 Most Active Members  •  ${label}`, cx, y + 300, w - 700, 600, 52, 36);
 }
 
 function pill(ctx, text, cx, cy, { color, fill, stroke, size = 40, padX = 30, h = size * 1.75, weight = 600 }) {
@@ -171,80 +136,104 @@ function crown(ctx, cx, cy, s, color) {
   ctx.restore();
 }
 
+function crownBadge(ctx, x, y, r, accent) {
+  ctx.fillStyle = '#2b2d33';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+  crown(ctx, x, y + 3, r / 62, '#c9ced6');
+}
+
 function drawCard(ctx, user, place, x, y, h) {
   const p = PLACES[place];
   const cx = x + CARD_W / 2;
+  const extra = h - CARD_H;
+  const bandH = 320 + extra * 0.7;
+  const R = 26;
+
   ctx.save();
-  ctx.shadowColor = place === 0 ? alpha(p.accent, 0.35) : 'rgba(0,0,0,0.4)';
-  ctx.shadowBlur = place === 0 ? 60 : 30;
+  ctx.shadowColor = place === 0 ? alpha(p.accent, 0.3) : 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = place === 0 ? 55 : 28;
   ctx.beginPath();
-  ctx.roundRect(x, y, CARD_W, h, 34);
-  const g = ctx.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, p.top);
-  g.addColorStop(1, p.bottom);
-  ctx.fillStyle = g;
+  ctx.roundRect(x, y, CARD_W, h, R);
+  ctx.fillStyle = '#25272c';
   ctx.fill();
+  ctx.restore();
+
+  // Lighter band at the top, tinted with the place colour.
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, CARD_W, h, R);
+  ctx.clip();
+  const band = ctx.createLinearGradient(0, y, 0, y + bandH);
+  band.addColorStop(0, alpha(p.accent, place === 0 ? 0.55 : 0.42));
+  band.addColorStop(1, alpha(p.accent, place === 0 ? 0.22 : 0.16));
+  ctx.fillStyle = band;
+  ctx.fillRect(x, y, CARD_W, bandH);
+  const body = ctx.createLinearGradient(0, y + bandH, 0, y + h);
+  body.addColorStop(0, '#26282e');
+  body.addColorStop(1, '#202227');
+  ctx.fillStyle = body;
+  ctx.fillRect(x, y + bandH, CARD_W, h - bandH);
+  ctx.fillStyle = alpha(p.accent, 0.9);
+  ctx.fillRect(x, y + bandH - 3, CARD_W, 6);
   ctx.restore();
   ctx.lineWidth = 5;
-  ctx.strokeStyle = alpha(p.accent, 0.85);
+  ctx.strokeStyle = alpha(p.accent, place === 0 ? 1 : 0.8);
   ctx.beginPath();
-  ctx.roundRect(x, y, CARD_W, h, 34);
+  ctx.roundRect(x, y, CARD_W, h, R);
   ctx.stroke();
 
-  // An opaque pill first so the card border does not show through the tinted one.
-  pill(ctx, `${p.medal} ${p.label}`, cx, y + 85, { color: place === 0 ? p.accent : '#ffffff', fill: alpha(p.accent, 0.18), stroke: alpha(p.accent, 0.8), size: 44, padX: 34 });
+  pill(ctx, `${p.medal} ${p.label}`, cx, y + 80, { color: '#ffffff', fill: alpha(p.accent, 0.35), stroke: alpha(p.accent, 0.9), size: 42, padX: 32, weight: 800 });
 
-  // Avatar with a glowing ring.
-  const ay = y + 330, r = 130;
-  ctx.save();
-  ctx.shadowColor = alpha(p.accent, 0.7);
-  ctx.shadowBlur = 50;
+  // Avatar sits on the band's edge.
+  const ay = y + bandH, r = 135;
   ctx.fillStyle = '#26282d';
   ctx.beginPath();
-  ctx.arc(cx, ay, r, 0, Math.PI * 2);
+  ctx.arc(cx, ay, r + 12, 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, ay, r, 0, Math.PI * 2);
   ctx.clip();
+  ctx.fillStyle = '#2f3238';
+  ctx.fillRect(cx - r, ay - r, r * 2, r * 2);
   if (user?.avatar) ctx.drawImage(user.avatar, cx - r, ay - r, r * 2, r * 2);
   else silhouette(ctx, cx, ay, r);
   ctx.restore();
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 8;
   ctx.strokeStyle = p.accent;
   ctx.beginPath();
-  ctx.arc(cx, ay, r, 0, Math.PI * 2);
+  ctx.arc(cx, ay, r + 4, 0, Math.PI * 2);
   ctx.stroke();
-  if (place === 0) crown(ctx, cx, ay - r - 14, 1.3, '#f2c94c');
+  crownBadge(ctx, cx + r * 0.74, ay + r * 0.74, 40, p.accent);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = user ? '#ffffff' : '#8d94a0';
-  fitText(ctx, user?.name ?? 'Open spot', cx, ay + r + 105, CARD_W - 80, 800, 66, 54);
-  pill(ctx, p.title, cx, ay + r + 170, { color: p.accent, fill: alpha(p.accent, 0.16), stroke: alpha(p.accent, 0.55), size: 38 });
+  fitText(ctx, user?.name ?? 'Open spot', cx, ay + r + 100, CARD_W - 80, 800, 62, 50);
+  pill(ctx, p.title, cx, ay + r + 165, { color: place === 2 ? '#f0b48c' : place === 0 ? '#f0cf74' : '#d8dde5', fill: alpha(p.accent, 0.2), stroke: alpha(p.accent, 0.5), size: 38 });
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x + 50, ay + r + 235);
-  ctx.lineTo(x + CARD_W - 50, ay + r + 235);
-  ctx.stroke();
-
-  // Stats: 2x2 boxes.
+  // Stats: one framed panel, 2x2.
   const labels = ['Messages', 'Voice', 'Live Streams', 'Media'];
   const icons = ['messages', 'voice', 'live', 'media'];
   const values = user ? [number.format(user.messages), `${number.format(user.voiceHours)}h`, `${number.format(user.liveHours)}h`, number.format(user.media)] : ['–', '–', '–', '–'];
-  const bw = (CARD_W - 60 * 2 - 24) / 2, bh = 160, top = ay + r + 275;
+  const px = x + 55, pw = CARD_W - 110, py = ay + r + 225, ph = 320;
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 22);
+  ctx.fill();
+  ctx.stroke();
   for (let i = 0; i < 4; i++) {
-    const bx = x + 60 + (i % 2) * (bw + 24), by = top + Math.floor(i / 2) * (bh + 22);
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 22);
-    ctx.fill();
+    const bx = px + 40 + (i % 2) * (pw / 2), by = py + 40 + Math.floor(i / 2) * 145;
     ctx.save();
-    ctx.translate(bx + 46, by + 48);
-    ctx.scale(0.8, 0.8);
+    ctx.translate(bx + 20, by + 22);
+    ctx.scale(0.75, 0.75);
     ctx.fillStyle = ctx.strokeStyle = '#a3abb8';
     ctx.lineWidth = 4.5;
     ctx.lineCap = 'round';
@@ -252,16 +241,15 @@ function drawCard(ctx, user, place, x, y, h) {
     ctx.restore();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#a3abb8';
-    fitText(ctx, labels[i], bx + 80, by + 50, bw - 96, 600, 36, 26);
+    ctx.fillStyle = '#b8bec8';
+    fitText(ctx, labels[i], bx + 58, by + 24, pw / 2 - 100, 600, 38, 26);
     ctx.fillStyle = '#ffffff';
-    fitText(ctx, values[i], bx + 30, by + 108, bw - 50, 800, 56, 34);
+    fitText(ctx, values[i], bx + 58, by + 85, pw / 2 - 100, 800, 54, 34);
   }
 
-  ctx.textAlign = 'center';
-  const footY = y + h - 80;
-  if (user) pill(ctx, `${pts(user.points)}  •  🔥 ${user.streak}`, cx, footY, { color: '#e8ebf0', fill: 'rgba(255,255,255,0.07)', stroke: 'rgba(255,255,255,0.18)', size: 44, weight: 800 });
-  else pill(ctx, '–', cx, footY, { color: '#8d94a0', fill: 'rgba(255,255,255,0.05)', stroke: 'rgba(255,255,255,0.12)', size: 44 });
+  const footY = y + h - 75;
+  if (user) pill(ctx, `${pts(user.points)}  •  🔥 ${user.streak}`, cx, footY, { color: '#e8ebf0', fill: 'rgba(255,255,255,0.07)', stroke: 'rgba(255,255,255,0.2)', size: 42, weight: 600 });
+  else pill(ctx, '–', cx, footY, { color: '#8d94a0', fill: 'rgba(255,255,255,0.05)', stroke: 'rgba(255,255,255,0.12)', size: 42 });
 }
 
 function drawRow(ctx, user, rank, y) {
@@ -331,7 +319,7 @@ export async function renderModern(users, format = 'png', { month } = {}) {
   [1, 0, 2].forEach((place, col) => {
     const x = PAD + col * (CARD_W + CARD_GAP);
     const lifted = place === 0;
-    drawCard(ctx, users[place], place, x, CARDS_Y + (lifted ? 0 : LIFT), CARD_H);
+    drawCard(ctx, users[place], place, x, CARDS_Y + (lifted ? 0 : LIFT), lifted ? CARD_H + LIFT : CARD_H);
   });
   for (let i = 0; i < 2; i++) drawRow(ctx, users[3 + i], 4 + i, ROWS_Y + i * (ROW_H + ROW_GAP));
   return format === 'jpeg' ? canvas.encode('jpeg', 92) : canvas.encode('png');
