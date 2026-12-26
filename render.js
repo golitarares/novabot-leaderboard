@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const families = [];
 for (const subset of ['latin', 'latin-ext', 'cyrillic', 'greek']) {
-  for (const weight of [600, 800]) {
+  for (const weight of [400, 500, 600, 700, 800]) {
     const name = `Inter-${subset}-${weight}`;
     GlobalFonts.registerFromPath(require.resolve(`@fontsource/inter/files/inter-${subset}-${weight}-normal.woff2`), name);
   }

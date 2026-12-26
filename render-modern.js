@@ -1,57 +1,55 @@
 // The "modern" leaderboard: everything drawn in code (sharp at any size).
-// Banner with faint circuit traces, a 2-1-3 podium of cards and rows for places 4 and 5.
+// Proportions follow the reference mock-up: light text, thin borders, lots of air.
 import { createCanvas } from '@napi-rs/canvas';
 import { font, fitText, ICONS } from './render.js';
 
 const W = 2400;
-const PAD = 40;
-const BANNER_H = 400;
-const CARD_W = 740;
+const PAD = 48;
+const BANNER_H = 380;
+const CARD_W = 720;
 const CARD_GAP = (W - PAD * 2 - CARD_W * 3) / 2;
-const CARD_H = 1140;
-const LIFT = 70; // the 1st place card stands higher
-const CARDS_Y = PAD + BANNER_H + 50;
-const ROW_H = 150;
-const ROW_GAP = 22;
-const ROWS_Y = CARDS_Y + LIFT + CARD_H + 45;
+const CARD_H = 950;
+const LIFT = 50; // the 1st place card stands higher
+const CARDS_Y = PAD + BANNER_H + 90;
+const ROW_H = 128;
+const ROW_GAP = 20;
+const ROWS_Y = CARDS_Y + LIFT + CARD_H + 56;
 const H = ROWS_Y + 2 * ROW_H + ROW_GAP + PAD;
 
-const BG = '#1b1c20';
+const BG = '#1e1f23';
 const number = new Intl.NumberFormat('en-US');
 const pts = (n) => `${number.format(n)} ${n === 1 ? 'pt' : 'pts'}`;
+const alpha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 
 const PLACES = [
-  { label: '1ST PLACE', medal: '🥇', title: 'Top Chatter', accent: '#e9c15a', top: '#4a4026', bottom: '#2a2820' },
-  { label: '2ND PLACE', medal: '🥈', title: 'Active Member', accent: '#b9c3d1', top: '#3b4049', bottom: '#2a2d33' },
-  { label: '3RD PLACE', medal: '🥉', title: 'Rising Star', accent: '#e0976a', top: '#4a3429', bottom: '#2c2522' },
+  { label: '1ST PLACE', title: 'Top Chatter', accent: '#e8bd4f', band: ['#4a3d1c', '#2e2a20'], text: '#f1cf6d' },
+  { label: '2ND PLACE', title: 'Active Member', accent: '#9aa3b0', band: ['#5d636d', '#3a3e46'], text: '#dde2e8' },
+  { label: '3RD PLACE', title: 'Rising Star', accent: '#d08a5e', band: ['#6b4634', '#3b2d27'], text: '#f0b48c' },
 ];
 
 function circuit(ctx, x, y, w, h) {
-  // Faint circuit-board traces on both sides of the title.
-  let seed = 7;
+  let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   ctx.save();
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
+  ctx.lineWidth = 2;
   for (const side of [0, 1]) {
-    for (let i = 0; i < 9; i++) {
-      const sy = y + 30 + rnd() * (h - 60);
-      const len = 250 + rnd() * 420;
-      const sx = side ? x + w - 20 : x + 20;
+    for (let i = 0; i < 11; i++) {
+      const sy = y + 24 + rnd() * (h - 48);
+      const len = 220 + rnd() * 380;
+      const sx = side ? x + w : x;
       const dir = side ? -1 : 1;
-      const bend = sx + dir * len * (0.35 + rnd() * 0.3);
-      const dy = (rnd() > 0.5 ? 1 : -1) * (30 + rnd() * 60);
+      const bend = sx + dir * len * (0.3 + rnd() * 0.35);
+      const dy = (rnd() > 0.5 ? 1 : -1) * (24 + rnd() * 50);
       const ex = sx + dir * len;
-      ctx.strokeStyle = `rgba(150,175,215,${0.1 + rnd() * 0.12})`;
+      ctx.strokeStyle = ctx.fillStyle = `rgba(140,160,195,${0.08 + rnd() * 0.1})`;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
       ctx.lineTo(bend, sy);
       ctx.lineTo(bend + dir * Math.abs(dy), sy + dy);
       ctx.lineTo(ex, sy + dy);
       ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
-      ctx.arc(ex, sy + dy, 7, 0, Math.PI * 2);
+      ctx.arc(ex, sy + dy, 5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -62,27 +60,29 @@ function drawBanner(ctx, month) {
   const x = PAD, y = PAD, w = W - PAD * 2, h = BANNER_H;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 30);
-  const g = ctx.createLinearGradient(x, y, x, y + h);
-  g.addColorStop(0, '#2a2d34');
-  g.addColorStop(1, '#202227');
-  ctx.fillStyle = g;
+  ctx.roundRect(x, y, w, h, 24);
+  ctx.fillStyle = '#25272c';
   ctx.fill();
   ctx.clip();
   circuit(ctx, x, y, w, h);
   ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 24);
+  ctx.stroke();
 
   const cx = W / 2;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ffffff';
-  fitText(ctx, 'SERVER ACTIVITY LEADERBOARD', cx, y + 215, w - 700, 800, 108, 70);
-  ctx.fillStyle = '#b5bac4';
+  fitText(ctx, 'SERVER ACTIVITY LEADERBOARD', cx, y + 200, w - 800, 700, 96, 64);
+  ctx.fillStyle = '#b3b8c2';
   const label = month ? new Date(`${month}-15T12:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'this Month';
-  fitText(ctx, `Top 3 Most Active Members  •  ${label}`, cx, y + 300, w - 700, 600, 52, 36);
+  fitText(ctx, `Top 3 Most Active Members  •  ${label}`, cx, y + 280, w - 800, 400, 48, 34);
 }
 
-function pill(ctx, text, cx, cy, { color, fill, stroke, size = 40, padX = 30, h = size * 1.75, weight = 600 }) {
+function pill(ctx, text, cx, cy, { color, fill, stroke, size = 38, padX = 28, h = size * 1.7, weight = 500 }) {
   ctx.font = font(weight, size);
   const w = ctx.measureText(text).width + padX * 2;
   ctx.beginPath();
@@ -96,9 +96,8 @@ function pill(ctx, text, cx, cy, { color, fill, stroke, size = 40, padX = 30, h 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, cx, cy + 2);
+  return w;
 }
-
-const alpha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
 
 function silhouette(ctx, cx, cy, r) {
   ctx.fillStyle = '#4a4f59';
@@ -115,8 +114,6 @@ function crown(ctx, cx, cy, s, color) {
   ctx.translate(cx, cy);
   ctx.scale(s, s);
   ctx.fillStyle = color;
-  ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 12;
   ctx.beginPath();
   ctx.moveTo(-40, 22);
   ctx.lineTo(-46, -18);
@@ -127,7 +124,6 @@ function crown(ctx, cx, cy, s, color) {
   ctx.lineTo(40, 22);
   ctx.closePath();
   ctx.fill();
-  ctx.shadowBlur = 0;
   for (const [x, y] of [[-46, -18], [0, -30], [46, -18]]) {
     ctx.beginPath();
     ctx.arc(x, y, 7, 0, Math.PI * 2);
@@ -136,64 +132,75 @@ function crown(ctx, cx, cy, s, color) {
   ctx.restore();
 }
 
-function crownBadge(ctx, x, y, r, accent) {
-  ctx.fillStyle = '#2b2d33';
+/** Small medal drawn in code (emoji medals look different on every phone). */
+function medal(ctx, x, y, color) {
+  ctx.fillStyle = '#c0453f';
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.moveTo(x - 9, y - 22);
+  ctx.lineTo(x + 9, y - 22);
+  ctx.lineTo(x + 4, y - 4);
+  ctx.lineTo(x - 4, y - 4);
   ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = accent;
-  ctx.stroke();
-  crown(ctx, x, y + 3, r / 62, '#c9ced6');
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y + 6, 13, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawCard(ctx, user, place, x, y, h) {
   const p = PLACES[place];
   const cx = x + CARD_W / 2;
-  const extra = h - CARD_H;
-  const bandH = 320 + extra * 0.7;
-  const R = 26;
+  const bandH = 270 + (h - CARD_H);
+  const R = 22;
 
   ctx.save();
-  ctx.shadowColor = place === 0 ? alpha(p.accent, 0.3) : 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = place === 0 ? 55 : 28;
+  ctx.shadowColor = place === 0 ? alpha(p.accent, 0.22) : 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = place === 0 ? 50 : 24;
   ctx.beginPath();
   ctx.roundRect(x, y, CARD_W, h, R);
-  ctx.fillStyle = '#25272c';
+  ctx.fillStyle = '#26282d';
   ctx.fill();
   ctx.restore();
 
-  // Lighter band at the top, tinted with the place colour.
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, CARD_W, h, R);
   ctx.clip();
   const band = ctx.createLinearGradient(0, y, 0, y + bandH);
-  band.addColorStop(0, alpha(p.accent, place === 0 ? 0.55 : 0.42));
-  band.addColorStop(1, alpha(p.accent, place === 0 ? 0.22 : 0.16));
+  band.addColorStop(0, p.band[0]);
+  band.addColorStop(1, p.band[1]);
   ctx.fillStyle = band;
   ctx.fillRect(x, y, CARD_W, bandH);
-  const body = ctx.createLinearGradient(0, y + bandH, 0, y + h);
-  body.addColorStop(0, '#26282e');
-  body.addColorStop(1, '#202227');
-  ctx.fillStyle = body;
-  ctx.fillRect(x, y + bandH, CARD_W, h - bandH);
-  ctx.fillStyle = alpha(p.accent, 0.9);
-  ctx.fillRect(x, y + bandH - 3, CARD_W, 6);
+  ctx.fillStyle = alpha(p.accent, 0.7);
+  ctx.fillRect(x, y + bandH - 1.5, CARD_W, 3);
   ctx.restore();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = alpha(p.accent, place === 0 ? 1 : 0.8);
+  ctx.lineWidth = place === 0 ? 4 : 3;
+  ctx.strokeStyle = place === 0 ? p.accent : alpha(p.accent, 0.75);
   ctx.beginPath();
   ctx.roundRect(x, y, CARD_W, h, R);
   ctx.stroke();
 
-  pill(ctx, `${p.medal} ${p.label}`, cx, y + 80, { color: '#ffffff', fill: alpha(p.accent, 0.35), stroke: alpha(p.accent, 0.9), size: 42, padX: 32, weight: 800 });
+  // Place badge: medal + label.
+  ctx.font = font(700, 34);
+  const bw = ctx.measureText(p.label).width + 100, by = y + 66;
+  ctx.beginPath();
+  ctx.roundRect(cx - bw / 2, by - 28, bw, 56, 28);
+  ctx.fillStyle = 'rgba(20,21,24,0.35)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = alpha(p.accent, 0.6);
+  ctx.stroke();
+  medal(ctx, cx - bw / 2 + 36, by - 2, p.accent);
+  ctx.fillStyle = p.text;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(p.label, cx - bw / 2 + 64, by + 2);
 
-  // Avatar sits on the band's edge.
-  const ay = y + bandH, r = 135;
+  // Avatar on the band's edge, with a small crown badge.
+  const ay = y + bandH, r = 118;
   ctx.fillStyle = '#26282d';
   ctx.beginPath();
-  ctx.arc(cx, ay, r + 12, 0, Math.PI * 2);
+  ctx.arc(cx, ay, r + 14, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
   ctx.beginPath();
@@ -204,91 +211,93 @@ function drawCard(ctx, user, place, x, y, h) {
   if (user?.avatar) ctx.drawImage(user.avatar, cx - r, ay - r, r * 2, r * 2);
   else silhouette(ctx, cx, ay, r);
   ctx.restore();
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 6;
   ctx.strokeStyle = p.accent;
   ctx.beginPath();
   ctx.arc(cx, ay, r + 4, 0, Math.PI * 2);
   ctx.stroke();
-  crownBadge(ctx, cx + r * 0.74, ay + r * 0.74, 40, p.accent);
+  const kx = cx + r * 0.72, ky = ay + r * 0.72;
+  ctx.fillStyle = '#2a2c31';
+  ctx.beginPath();
+  ctx.arc(kx, ky, 32, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = alpha(p.accent, 0.9);
+  ctx.stroke();
+  crown(ctx, kx, ky + 3, 0.42, '#cfd4db');
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = user ? '#ffffff' : '#8d94a0';
-  fitText(ctx, user?.name ?? 'Open spot', cx, ay + r + 100, CARD_W - 80, 800, 62, 50);
-  pill(ctx, p.title, cx, ay + r + 165, { color: place === 2 ? '#f0b48c' : place === 0 ? '#f0cf74' : '#d8dde5', fill: alpha(p.accent, 0.2), stroke: alpha(p.accent, 0.5), size: 38 });
+  ctx.fillStyle = user ? '#f2f3f5' : '#8d94a0';
+  fitText(ctx, user?.name ?? 'Open spot', cx, ay + r + 88, CARD_W - 100, 600, 54, 42);
+  pill(ctx, p.title, cx, ay + r + 145, { color: p.text, fill: alpha(p.accent, 0.14), stroke: alpha(p.accent, 0.45), size: 32, padX: 24, weight: 500 });
 
-  // Stats: one framed panel, 2x2.
+  // Stats in one framed panel.
   const labels = ['Messages', 'Voice', 'Live Streams', 'Media'];
   const icons = ['messages', 'voice', 'live', 'media'];
   const values = user ? [number.format(user.messages), `${number.format(user.voiceHours)}h`, `${number.format(user.liveHours)}h`, number.format(user.media)] : ['–', '–', '–', '–'];
-  const px = x + 55, pw = CARD_W - 110, py = ay + r + 225, ph = 320;
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 3;
+  const px = x + 60, pw = CARD_W - 120, py = ay + r + 200, ph = 250;
+  ctx.fillStyle = 'rgba(255,255,255,0.025)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(px, py, pw, ph, 22);
+  ctx.roundRect(px, py, pw, ph, 18);
   ctx.fill();
   ctx.stroke();
   for (let i = 0; i < 4; i++) {
-    const bx = px + 40 + (i % 2) * (pw / 2), by = py + 40 + Math.floor(i / 2) * 145;
+    const bx = px + 36 + (i % 2) * (pw / 2 - 6), by2 = py + 34 + Math.floor(i / 2) * 110;
     ctx.save();
-    ctx.translate(bx + 20, by + 22);
-    ctx.scale(0.75, 0.75);
-    ctx.fillStyle = ctx.strokeStyle = '#a3abb8';
-    ctx.lineWidth = 4.5;
+    ctx.translate(bx + 16, by2 + 18);
+    ctx.scale(0.62, 0.62);
+    ctx.fillStyle = ctx.strokeStyle = '#9aa2ae';
+    ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ICONS[icons[i]](ctx);
     ctx.restore();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#b8bec8';
-    fitText(ctx, labels[i], bx + 58, by + 24, pw / 2 - 100, 600, 38, 26);
+    ctx.fillStyle = '#a9b0bb';
+    fitText(ctx, labels[i], bx + 48, by2 + 19, pw / 2 - 90, 400, 32, 24);
     ctx.fillStyle = '#ffffff';
-    fitText(ctx, values[i], bx + 58, by + 85, pw / 2 - 100, 800, 54, 34);
+    fitText(ctx, values[i], bx + 48, by2 + 64, pw / 2 - 90, 600, 42, 30);
   }
 
-  const footY = y + h - 75;
-  if (user) pill(ctx, `${pts(user.points)}  •  🔥 ${user.streak}`, cx, footY, { color: '#e8ebf0', fill: 'rgba(255,255,255,0.07)', stroke: 'rgba(255,255,255,0.2)', size: 42, weight: 600 });
-  else pill(ctx, '–', cx, footY, { color: '#8d94a0', fill: 'rgba(255,255,255,0.05)', stroke: 'rgba(255,255,255,0.12)', size: 42 });
+  const footY = y + h - 64;
+  pill(ctx, user ? `${pts(user.points)}  •  🔥 ${user.streak}` : '–', cx, footY, { color: user ? '#d9dde3' : '#8d94a0', fill: 'rgba(255,255,255,0.05)', stroke: 'rgba(255,255,255,0.14)', size: 32, padX: 30, weight: 500 });
 }
 
 function drawRow(ctx, user, rank, y) {
   const x = PAD, w = W - PAD * 2, mid = y + ROW_H / 2;
-  ctx.fillStyle = '#26282e';
-  ctx.strokeStyle = '#3a3e47';
-  ctx.lineWidth = 4;
+  ctx.fillStyle = '#25272c';
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, ROW_H, 30);
+  ctx.roundRect(x, y, w, ROW_H, 22);
   ctx.fill();
   ctx.stroke();
 
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#8d94a0';
-  fitText(ctx, `#${rank}`, x + 85, mid + 2, 110, 800, 60, 40);
+  ctx.fillStyle = '#7f8693';
+  fitText(ctx, `#${rank}`, x + 80, mid + 2, 100, 600, 46, 34);
 
-  const ax = x + 230, r = 52;
+  const ax = x + 200, r = 42;
   ctx.save();
   ctx.beginPath();
   ctx.arc(ax, mid, r, 0, Math.PI * 2);
   ctx.clip();
-  ctx.fillStyle = '#1f2125';
+  ctx.fillStyle = '#2f3238';
   ctx.fillRect(ax - r, mid - r, r * 2, r * 2);
   if (user?.avatar) ctx.drawImage(user.avatar, ax - r, mid - r, r * 2, r * 2);
   else silhouette(ctx, ax, mid, r);
   ctx.restore();
-  ctx.strokeStyle = '#5a606c';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.arc(ax, mid, r, 0, Math.PI * 2);
-  ctx.stroke();
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = user ? '#ffffff' : '#8d94a0';
-  fitText(ctx, user?.name ?? 'Open spot', x + 310, mid + 2, 560, 800, 58, 46);
+  ctx.fillStyle = user ? '#f2f3f5' : '#8d94a0';
+  fitText(ctx, user?.name ?? 'Open spot', x + 270, mid + 2, 600, 600, 46, 36);
   if (!user) return;
-  ctx.fillStyle = '#c3cbd8';
-  fitText(ctx, `${pts(user.points)}  •  🔥 ${user.streak}`, x + 900, mid + 2, 400, 800, 50, 34);
+  ctx.fillStyle = '#b3b8c2';
+  fitText(ctx, `${pts(user.points)}  •  🔥 ${user.streak}`, x + 920, mid + 2, 380, 500, 40, 30);
   const values = [
     ['messages', number.format(user.messages)],
     ['voice', `${number.format(user.voiceHours)}h`],
@@ -296,16 +305,17 @@ function drawRow(ctx, user, rank, y) {
     ['media', number.format(user.media)],
   ];
   values.forEach(([icon, value], i) => {
-    const sx = [1390, 1650, 1880, 2110][i];
+    const sx = [1400, 1660, 1890, 2120][i];
     ctx.save();
     ctx.translate(sx, mid);
-    ctx.fillStyle = ctx.strokeStyle = '#a3abb8';
-    ctx.lineWidth = 4.5;
+    ctx.scale(0.75, 0.75);
+    ctx.fillStyle = ctx.strokeStyle = '#9aa2ae';
+    ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ICONS[icon](ctx);
     ctx.restore();
-    ctx.fillStyle = '#f1f3f6';
-    fitText(ctx, value, sx + 38, mid + 2, i ? 160 : 200, 800, 48, 30);
+    ctx.fillStyle = '#e8eaee';
+    fitText(ctx, value, sx + 32, mid + 2, i ? 170 : 210, 500, 40, 28);
   });
 }
 
