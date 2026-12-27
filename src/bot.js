@@ -362,7 +362,7 @@ export class LeaderboardBot {
     if (!this.guild) return;
     if (!this.channel || !this.guild.channels.cache.has(this.channel.id)) await this.ensureChannel();
     const month = monthKey(now);
-    const top = this.activity.ranking(month, now).slice(0, 5);
+    const top = this.activity.ranking(month, now).slice(0, (this.config.design ?? 'modern') === 'classic' ? 5 : 3);
     const signature = JSON.stringify([month, top.map((e) => [e.userId, e.name, e.avatar, e.points, e.streak, e.messages, e.voiceHours, e.liveHours, e.media])]);
     let message = await this.#boardMessage(check);
     if (message && !force && signature === this.lastSignature) return;

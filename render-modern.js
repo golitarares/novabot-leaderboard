@@ -12,10 +12,7 @@ const CARD_GAP = (W - PAD * 2 - CARD_W * 3) / 2;
 const CARD_H = 905;
 const LIFT = 0; // all three cards are the same height
 const CARDS_Y = PAD + BANNER_H + 64;
-const ROW_H = 128;
-const ROW_GAP = 20;
-const ROWS_Y = CARDS_Y + LIFT + CARD_H + 56;
-const H = ROWS_Y + 2 * ROW_H + ROW_GAP + PAD;
+const H = CARDS_Y + LIFT + CARD_H + PAD; // top 3 only, no rows for places 4 and 5
 
 const BG = '#1c1d20';
 const number = new Intl.NumberFormat('en-US');
@@ -273,59 +270,6 @@ function drawCard(ctx, user, place, x, y, h) {
   pill(ctx, user ? `${pts(user.points)}  •  🔥 ${user.streak}` : '–', cx, y + h - 70, { color: user ? '#d9dde3' : '#8d94a0', fill: 'rgba(255,255,255,0.05)', stroke: alpha(p.accent, 0.45), size: 32, padX: 28, weight: 400 });
 }
 
-function drawRow(ctx, user, rank, y) {
-  const x = PAD, w = W - PAD * 2, mid = y + ROW_H / 2;
-  ctx.fillStyle = '#25272c';
-  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, ROW_H, 22);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#7f8693';
-  fitText(ctx, `#${rank}`, x + 80, mid + 2, 100, 600, 46, 34);
-
-  const ax = x + 200, r = 42;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(ax, mid, r, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.fillStyle = '#2f3238';
-  ctx.fillRect(ax - r, mid - r, r * 2, r * 2);
-  if (user?.avatar) ctx.drawImage(user.avatar, ax - r, mid - r, r * 2, r * 2);
-  else silhouette(ctx, ax, mid, r);
-  ctx.restore();
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = user ? '#f2f3f5' : '#8d94a0';
-  fitText(ctx, user?.name ?? 'Open spot', x + 270, mid + 2, 600, 600, 46, 36);
-  if (!user) return;
-  ctx.fillStyle = '#b3b8c2';
-  fitText(ctx, `${pts(user.points)}  •  🔥 ${user.streak}`, x + 920, mid + 2, 380, 500, 40, 30);
-  const values = [
-    ['messages', number.format(user.messages)],
-    ['voice', `${number.format(user.voiceHours)}h`],
-    ['live', `${number.format(user.liveHours)}h`],
-    ['media', number.format(user.media)],
-  ];
-  values.forEach(([icon, value], i) => {
-    const sx = [1400, 1660, 1890, 2120][i];
-    ctx.save();
-    ctx.translate(sx, mid);
-    ctx.scale(0.75, 0.75);
-    ctx.fillStyle = ctx.strokeStyle = '#9aa2ae';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ICONS[icon](ctx);
-    ctx.restore();
-    ctx.fillStyle = '#e8eaee';
-    fitText(ctx, value, sx + 32, mid + 2, i ? 170 : 210, 500, 40, 28);
-  });
-}
-
 export async function renderModern(users, format = 'png', { month } = {}) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
@@ -338,6 +282,5 @@ export async function renderModern(users, format = 'png', { month } = {}) {
     const lifted = place === 0;
     drawCard(ctx, users[place], place, x, CARDS_Y + (lifted ? 0 : LIFT), lifted ? CARD_H + LIFT : CARD_H);
   });
-  for (let i = 0; i < 2; i++) drawRow(ctx, users[3 + i], 4 + i, ROWS_Y + i * (ROW_H + ROW_GAP));
   return format === 'jpeg' ? canvas.encode('jpeg', 92) : canvas.encode('png');
 }
