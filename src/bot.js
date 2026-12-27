@@ -131,6 +131,13 @@ export class LeaderboardBot {
     this.starting = true;
     this.guild = guild;
     log(`Server: ${guild.name}`);
+    if (this.config.onlyMusic) {
+      // Test bot: music only, no leaderboard (no channel, role, points or picture).
+      await this.#safe('înregistrarea comenzilor', () => guild.commands.set(COMMANDS.filter((c) => MUSIC_NAMES.has(c.name))));
+      log('Mod doar muzică: topul e oprit.');
+      this.starting = false;
+      return;
+    }
     this.#checkPermissions();
     // Each step on its own: a missing permission must not stop the rest (the channel is retried every minute).
     await this.#safe('înregistrarea comenzilor', () => guild.commands.set(COMMANDS));
@@ -279,6 +286,7 @@ export class LeaderboardBot {
   }
 
   async onMessage(msg) {
+    if (this.config.onlyMusic) return;
     if (msg.type === MessageType.ChannelPinnedMessage) {
       // Hide the "bot pinned a message" notice in the leaderboard channel.
       if (this.channel && msg.channelId === this.channel.id && msg.author?.id === this.client.user.id) await msg.delete().catch(() => {});

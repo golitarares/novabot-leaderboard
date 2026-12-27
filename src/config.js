@@ -14,6 +14,7 @@ export const DEFAULTS = {
   volume: 80, // music volume at start, 1-200
   python: 'python3',
   ffmpeg: 'ffmpeg',
+  onlyMusic: false, // true = music only, no leaderboard (for a second test bot)
 };
 
 export const PERMISSIONS = new PermissionsBitField([

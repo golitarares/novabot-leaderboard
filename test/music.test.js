@@ -201,3 +201,18 @@ test('helpers: durations and yt-dlp error lines', () => {
   assert.equal(duration(3725), '1:02:05');
   assert.equal(lastError('[youtube] abc: x\nERROR: [youtube] dQw4w9WgXcQ: Sign in to confirm you’re not a bot'), 'Sign in to confirm you’re not a bot');
 });
+
+test('onlyMusic: registers only the music commands and counts nothing', async () => {
+  const { LeaderboardBot } = await import('../src/bot.js');
+  const registered = [];
+  const created = [];
+  const guild = { id: 'G', name: 'S', available: true, commands: { set: async (c) => registered.push(...c) }, channels: { create: async (o) => created.push(o) } };
+  const recorded = [];
+  const bot = new LeaderboardBot({ user: { id: 'BOT' } }, { record: (...a) => recorded.push(a) }, { onlyMusic: true });
+  await bot.onGuild(guild);
+  assert.deepEqual(registered.map((c) => c.name), ['play', 'skip', 'pause', 'resume', 'stop', 'queue', 'volume', 'repara']);
+  assert.equal(created.length, 0);
+  assert.equal(bot.timer, null);
+  await bot.onMessage({ guildId: 'G', author: { bot: false }, type: 0 });
+  assert.equal(recorded.length, 0);
+});

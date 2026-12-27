@@ -82,6 +82,7 @@ cd ~/novabot-leaderboard && git pull && npm install
 | `design` | aspectul pozei: `"modern"` (podium 2-1-3) sau `"classic"` (bannerul cu trofee) | `"modern"` |
 | `ownerId` | cine poate folosi `/repara`; gol = proprietarul serverului | gol |
 | `volume` | volumul muzicii la pornire, 1-200 | `80` |
+| `onlyMusic` | `true` = doar muzică, fără top (pentru un al doilea bot, de test) | `false` |
 
 ID-urile se copiază din Discord cu *Setări → Avansate → Mod dezvoltator*, apoi click dreapta (sau apăsare lungă) pe server sau canal → **Copiază ID**. După o schimbare, repornește botul.
 
