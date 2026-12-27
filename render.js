@@ -266,5 +266,5 @@ export function letterAvatar(name, seed = name) {
 export async function renderBoard(users, format = 'png', { design = 'modern', month } = {}) {
   if (design === 'classic') return renderClassic(users, format);
   const { renderModern } = await import('./render-modern.js');
-  return renderModern(users, format, { month });
+  return renderModern(users, format);
 }
