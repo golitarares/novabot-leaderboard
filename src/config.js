@@ -10,6 +10,10 @@ export const DEFAULTS = {
   announceTop3Entry: false,
   ignoredChannelIds: [],
   design: 'modern',
+  ownerId: '', // who may use /repara (empty = the server owner)
+  volume: 80, // music volume at start, 1-200
+  python: 'python3',
+  ffmpeg: 'ffmpeg',
 };
 
 export const PERMISSIONS = new PermissionsBitField([
@@ -22,6 +26,8 @@ export const PERMISSIONS = new PermissionsBitField([
   PermissionFlagsBits.PinMessages,
   PermissionFlagsBits.ManageChannels,
   PermissionFlagsBits.ManageRoles,
+  PermissionFlagsBits.Connect,
+  PermissionFlagsBits.Speak,
 ]).bitfield;
 
 /** The bot's id is the first part of its token (base64). */

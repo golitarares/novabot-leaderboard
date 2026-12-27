@@ -83,7 +83,7 @@ test('real discord.js objects: voice counting, channel, role, leaderboard post, 
   bot.stop();
 
   const route = (m, r) => requests.filter((o) => o.method === m && (typeof r === 'string' ? o.fullRoute === r : r.test(o.fullRoute)));
-  assert.equal(route('PUT', `/applications/${BOT}/guilds/${G}/commands`)[0].body.length, 3);
+  assert.equal(route('PUT', `/applications/${BOT}/guilds/${G}/commands`)[0].body.length, 11);
   const created = route('POST', `/guilds/${G}/channels`)[0].body;
   assert.equal(created.name, '🏆-leaderboard');
   const everyone = created.permission_overwrites.find((p) => p.id === G);

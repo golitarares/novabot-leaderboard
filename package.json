@@ -11,6 +11,7 @@
     "banner": "node make-banner.js"
   },
   "dependencies": {
+    "@discordjs/voice": "^0.19.2",
     "@fontsource/inter": "^5.2.8",
     "@napi-rs/canvas": "^0.1.80",
     "discord.js": "^14.29.0"

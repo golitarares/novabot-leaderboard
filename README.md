@@ -10,6 +10,8 @@ Bot de Discord care face un **top lunar al celor mai activi membri**: voce, live
 - **Topul** se verifică în fiecare minut, iar poza se schimbă doar când s-a schimbat ceva în ea. Dacă cineva șterge mesajul, botul îl pune la loc. Notificarea „a fixat un mesaj” e ștearsă automat.
 - **Butoanele** de sub poză: **View Full Leaderboard** (toată lista, câte 10, luna asta sau all-time), **Check My Rank**, **Rewards Info** și **History** (top 10 pe fiecare lună încheiată). Răspunsul îl vede doar cine a apăsat.
 - **Comenzi:** `/top`, `/profil [user]`, `/puncte user amount` (doar pentru admini, pentru corecturi).
+- **Muzică:** `/play` cu numele melodiei sau un link (YouTube, playlist YouTube, Spotify, SoundCloud, radio online), `/skip`, `/pause`, `/resume`, `/stop`, `/queue`, `/volume`. Mesajul cu melodia are butoane ⏯ ⏭ ⏹ 📜. Botul iese după un minut dacă rămâne singur pe canal și după 5 minute fără melodii. Doar cine e pe canalul botului poate da skip, pauză sau stop.
+- **Reparare muzică:** botul ține `yt-dlp` (programul care ia melodiile) în `data/yt-dlp` și îl actualizează la pornire, în fiecare dimineață la 4 și imediat ce o melodie nu pornește (apoi o încearcă din nou). `/repara` face asta de mână și o poate folosi doar proprietarul serverului.
 - **La final de lună**, la 00:00 ora României: salvează top 10 în istoric, dă rolul **🏆 Top 3** primilor 3 pentru toată luna următoare (îl ia de la cei de luna trecută), anunță câștigătorii și pornește topul nou de la zero.
 
 ## 1. Creează botul în Discord (o singură dată, de pe PC sau telefon)
@@ -25,7 +27,7 @@ Bot de Discord care face un **top lunar al celor mai activi membri**: voce, live
 Copiază comenzile pe rând (ține degetul pe ecran → **Paste**) și apasă Enter după fiecare:
 
 ```sh
-pkg update && pkg install -y nodejs-lts git procps
+pkg update && pkg install -y nodejs-lts git procps python ffmpeg
 cd ~ && git clone https://github.com/golitarares/novabot-leaderboard
 cd ~/novabot-leaderboard && npm install
 npm run setup
@@ -78,6 +80,8 @@ cd ~/novabot-leaderboard && git pull && npm install
 | `announceTop3Entry` | anunță când cineva intră în top 3 în timpul lunii | `false` |
 | `ignoredChannelIds` | canale (și thread-urile lor) în care mesajele nu se numără, de exemplu `["123..."]` | `[]` |
 | `design` | aspectul pozei: `"modern"` (podium 2-1-3) sau `"classic"` (bannerul cu trofee) | `"modern"` |
+| `ownerId` | cine poate folosi `/repara`; gol = proprietarul serverului | gol |
+| `volume` | volumul muzicii la pornire, 1-200 | `80` |
 
 ID-urile se copiază din Discord cu *Setări → Avansate → Mod dezvoltator*, apoi click dreapta (sau apăsare lungă) pe server sau canal → **Copiază ID**. După o schimbare, repornește botul.
 
@@ -90,6 +94,9 @@ ID-urile se copiază din Discord cu *Setări → Avansate → Mod dezvoltator*, 
 | `Botul nu e pe niciun server` | `npm run invite` afișează din nou linkul de invitație |
 | `Nu pot da rolul...` | rolul botului trebuie să fie deasupra rolului 🏆 Top 3 |
 | `Nu pot fixa mesajul` | botului îi lipsește permisiunea **Pin Messages**: invită-l din nou cu linkul din `npm run invite` |
+| `Muzica nu merge: python is missing` / `ffmpeg is missing` | `pkg install python ffmpeg`, apoi `/repara` sau repornește botul |
+| `/play` zice că nu poate intra pe canal | rolul botului are nevoie de **Connect** și **Speak** pe canalul de voce |
+| melodiile nu pornesc nici după `/repara` | YouTube a schimbat ceva nou; reparația vine de obicei în câteva ore (cel mult 1-2 zile). Botul verifică singur în fiecare dimineață |
 | `lipsesc permisiunile` | invită botul din nou cu linkul din `npm run invite` |
 
 ## Pentru dezvoltare (PC)

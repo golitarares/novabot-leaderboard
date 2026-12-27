@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { Activity } from './src/activity.js';
 import { LeaderboardBot, log } from './src/bot.js';
 import { DEFAULTS } from './src/config.js';
+import { Music } from './src/music.js';
+import { YtDlp } from './src/ytdlp.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -69,14 +71,18 @@ const activity = new Activity(here('./data/leaderboard.db'));
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates],
 });
-const bot = new LeaderboardBot(client, activity, config);
+const ytdlp = new YtDlp(here('./data/yt-dlp'), { python: config.python, ffmpeg: config.ffmpeg });
+const music = new Music(client, config, ytdlp, { log });
+const bot = new LeaderboardBot(client, activity, config, { music });
 bot.start();
+music.start().catch((err) => log('Muzica nu a pornit:', err?.message ?? err));
 
 process.on('unhandledRejection', (err) => log('Eroare neprinsă:', err?.message ?? err));
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {
     log('Opresc botul...');
     bot.stop();
+    music.stop();
     await client.destroy();
     activity.close();
     process.exit(0);

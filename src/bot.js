@@ -14,6 +14,7 @@ import { loadImage } from '@napi-rs/canvas';
 import { renderBoard, letterAvatar } from '../render.js';
 import { monthKey } from './time.js';
 import { boardButtons, boardCaption, fullView, historyView, rankView, rewardsView, winnersText } from './views.js';
+import { MUSIC_COMMANDS, MUSIC_NAMES } from './music.js';
 
 const TICK_MS = 60_000;
 const IMAGE_NAME = 'leaderboard.jpg';
@@ -52,11 +53,13 @@ export const COMMANDS = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addUserOption((o) => o.setName('user').setDescription('Who').setRequired(true))
     .addIntegerOption((o) => o.setName('amount').setDescription('Points to add (negative to remove)').setRequired(true).setMinValue(-10000).setMaxValue(10000)),
+  ...MUSIC_COMMANDS,
 ].map((c) => c.toJSON());
 
 export class LeaderboardBot {
-  constructor(client, activity, config, { render = renderBoard, fetchImage = fetch } = {}) {
+  constructor(client, activity, config, { render = renderBoard, fetchImage = fetch, music = null } = {}) {
     this.client = client;
+    this.music = music;
     this.replyTtl = 60_000; // private button replies disappear after a minute
     this.replyTimers = new Map();
     this.activity = activity;
@@ -530,6 +533,7 @@ export class LeaderboardBot {
 
   async #command(i) {
     const ephemeral = { flags: MessageFlags.Ephemeral };
+    if (MUSIC_NAMES.has(i.commandName)) return this.music ? this.music.command(i) : i.reply({ content: '🎵 Music is turned off.', ...ephemeral });
     if (i.commandName === 'top') {
       await this.#open(i, this.#full(i.options.getString('period') ?? 'm', 0));
     } else if (i.commandName === 'profil') {
@@ -576,6 +580,7 @@ export class LeaderboardBot {
 
   async #button(i) {
     const [ns, kind, a, b] = i.customId.split(':');
+    if (ns === 'mu') return this.music?.button(i);
     if (ns !== 'lb') return;
     if (kind === 'open') {
       if (a === 'full') return this.#open(i, this.#full('m', 0));

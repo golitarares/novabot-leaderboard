@@ -160,7 +160,7 @@ test('first start: creates a write-protected channel and the role, posts and pin
   const everyone = lb.options.permissionOverwrites.find((o) => o.id === 'g1');
   assert.ok(everyone.deny.length >= 1);
   assert.equal(ctx.guild.roles.cache.get('r1').name, '🏆 Top 3');
-  assert.deepEqual(ctx.guild.registered.map((c) => c.name), ['top', 'profil', 'puncte']);
+  assert.deepEqual(ctx.guild.registered.map((c) => c.name), ['top', 'profil', 'puncte', 'play', 'skip', 'pause', 'resume', 'stop', 'queue', 'volume', 'repara']);
   assert.equal(lb.sent.length, 1);
   assert.ok(lb.sent[0].pinned);
   assert.equal(lb.sent[0].payload.files.length, 1);
@@ -365,7 +365,7 @@ test('views pass Discord limits (builders validate on toJSON)', () => {
   assert.ok(monthMenu.options[0].default);
   h.components.forEach((c) => c.toJSON());
   assert.equal(historyView([], () => []).components.length, 0);
-  assert.equal(COMMANDS.length, 3);
+  assert.equal(COMMANDS.length, 11);
 });
 
 test('media kinds and config helpers', () => {
